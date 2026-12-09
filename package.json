@@ -1,0 +1,26 @@
+{
+  "name": "taba-store",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env.local dev.js",
+    "start": "node --env-file-if-exists=.env.local dev.js",
+    "test": "node --test",
+    "build": "node server/migrate.js --build",
+    "db:migrate": "node --env-file-if-exists=.env.local server/migrate.js"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.0.0",
+    "express": "5.3.0",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@fontsource-variable/cairo": "^5.2.0",
+    "lucide": "^0.563.0"
+  }
+}

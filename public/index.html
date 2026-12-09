@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="معرض طابا للمنظفات والورقيات وعلب وتغليف المطاعم. التوصيل داخل محافظة القليوبية.">
+  <meta name="theme-color" content="#f8f7f2">
+  <title>طابا | مستلزمات المطاعم والنظافة</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.css">
+  <script type="module" src="/storefront.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">انتقل للمحتوى</a>
+  <div class="announcement"><span data-icon="map-pin" data-size="15"></span> التوصيل داخل محافظة القليوبية فقط</div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="الصفحة الرئيسية"><span data-logo></span><b data-name>طابا</b></a>
+      <nav aria-label="روابط المتجر"><a href="/" aria-current="page">الرئيسية</a><a href="#categories">الأقسام</a><a href="#catalog">المنتجات</a><a id="header-contact" href="#delivery">التوصيل</a></nav>
+      <div class="header-actions"><button type="button" class="icon-button search-button" id="go-search" aria-label="البحث عن منتج" data-icon="search" data-size="22"></button><button type="button" class="cart-button" id="open-cart"><span data-icon="shopping-basket" data-size="20"></span><span class="cart-label">السلة</span><span id="cart-count" aria-live="polite">٠</span></button></div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> مستلزمات المطاعم والنظافة</p>
+        <h1 id="hero-title">كل اللي تحتاجه لمطعمك <em>ومكان شغلك.</em></h1>
+        <p class="hero-description" id="hero-description">من المنظفات والورقيات لعلب التغليف والتيك أواي. تسوّق مستلزمات شغلك من مكان واحد.</p>
+        <a class="button primary" href="#catalog">تصفّح المنتجات <span data-icon="arrow-left" data-size="19"></span></a>
+      </div>
+      <figure class="hero-photo">
+        <img src="/assets/hero.webp" width="1240" height="827" fetchpriority="high" alt="صورة توضيحية لعبوات تغليف ومستلزمات تنظيف">
+      </figure>
+    </section>
+
+    <section class="wrap service-strip" id="delivery" aria-label="خدمات طابا">
+      <div><span class="service-icon" data-icon="truck"></span><div><b>توصيل محلي</b><p>داخل محافظة القليوبية</p></div></div>
+      <div><span class="service-icon" data-icon="boxes"></span><div><b>مستلزمات شغلك في مكان واحد</b><p>تغليف وورقيات ومنظفات</p></div></div>
+      <div><span class="service-icon" data-icon="shopping-bag"></span><div><b>الدفع عند الاستلام</b><p>اطلب من الموقع وادفع وقت التوصيل</p></div></div>
+    </section>
+
+    <section class="wrap sections" id="categories" aria-labelledby="sections-title">
+      <div class="section-heading"><div><h2 id="sections-title">تسوّق حسب القسم</h2><p>اختار القسم اللي فيه احتياجاتك.</p></div></div>
+      <div id="category-grid" class="category-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="wrap store-section" id="catalog" aria-labelledby="catalog-title">
+      <div class="section-heading catalog-heading">
+        <div><h2 id="catalog-title">المنتجات</h2><p id="catalog-message">جاري تحميل المنتجات…</p></div>
+        <label class="search-field"><span data-icon="search" data-size="20"></span><input type="search" id="product-search" placeholder="ابحث باسم المنتج" aria-label="ابحث باسم المنتج"></label>
+      </div>
+      <div id="filters" class="filters" aria-label="تصفية حسب القسم"></div>
+      <div id="products" class="product-grid" aria-live="polite"></div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand"><a class="brand" href="/"><span data-logo></span><b data-name>طابا</b></a><p>معرض المنظفات والورقيات ومستلزمات المطاعم.</p></div>
+      <div><b>المتجر</b><a href="#categories">الأقسام</a><a href="#catalog">المنتجات</a></div>
+      <div><b>التوصيل</b><p>محافظة القليوبية فقط</p><a id="store-phone" hidden></a><p id="store-address" hidden></p></div>
+    </div>
+    <div class="wrap footer-bottom"><span>© <b data-name>طابا</b></span><a href="#main">أعلى الصفحة <span data-icon="arrow-up" data-size="15"></span></a></div>
+  </footer>
+  <dialog id="cart" class="drawer" aria-labelledby="cart-title">
+    <div class="drawer-header"><h2 id="cart-title">سلة الطلب</h2><button id="close-cart" type="button" class="icon-button" data-icon="x" aria-label="إغلاق السلة"></button></div>
+    <div id="cart-content" class="drawer-content"></div>
+  </dialog>
+  <div id="notice" class="toast" role="status" hidden></div>
+</body>
+</html>

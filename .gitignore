@@ -1,0 +1,8 @@
+node_modules/
+.taba-data/
+.env*
+!.env.example
+.vercel/
+
+supabase/.temp/
+.neon
