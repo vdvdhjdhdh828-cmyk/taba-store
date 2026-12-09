@@ -309,7 +309,10 @@ $('#close-editor').onclick = () => { if (!busy) editor.close(); };
 editor.addEventListener('cancel', (event) => { if (busy) event.preventDefault(); });
 $('#logout').onclick = async () => {
   if (busy) return;
-  try { await api('admin/logout', { method:'POST', body:{} }); admin = null; renderAccess(); }
+  try {
+    await api('admin/logout', { method:'POST', body:{} });
+    window.location.replace('/');
+  }
   catch (error) { toast(error.message); }
 };
 document.addEventListener('submit', async (event) => {

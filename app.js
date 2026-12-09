@@ -9,7 +9,7 @@ import { problem } from './server/validation.js';
 
 const publicPath = fileURLToPath(new URL('./public', import.meta.url));
 const storefront = readFileSync(new URL('./public/index.html', import.meta.url), 'utf8');
-const adminPage = readFileSync(new URL('./public/admin.html', import.meta.url), 'utf8');
+const adminPage = readFileSync(new URL('./server/admin.html', import.meta.url), 'utf8');
 const unavailable = {
   async query() { throw problem(503, 'اتصال قاعدة البيانات غير متاح مؤقتًا.'); }
 };
@@ -40,13 +40,18 @@ export function createApp(db = unavailable, env = process.env) {
     next();
   });
   app.use('/api', express.json({ limit: '720kb' }));
-  const limitOrder = installAuth(app, db, env);
+  const { limitOrder, canOpenPanel } = installAuth(app, db, env);
   installStore(app, db, limitOrder);
   installAdmin(app, db);
   app.use('/api', (req, res) => res.status(404).json({ message: 'الصفحة مش موجودة.' }));
   app.get('/', (req, res) => res.type('html').send(storefront));
-  app.get(['/admin','/admin.html'], (req, res) => {
-    res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' }).type('html').send(adminPage);
+  app.get(['/admin', '/admin.html'], (req, res) => {
+    res.set('Cache-Control', 'no-store').redirect('/');
+  });
+  app.get('/admin/panel', async (req, res) => {
+    res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' });
+    if (!await canOpenPanel(req)) return res.redirect('/');
+    res.type('html').send(adminPage);
   });
   app.use(express.static(publicPath, { maxAge: '5m' }));
   app.use((req, res) => res.status(404).type('text').send('الصفحة مش موجودة.'));

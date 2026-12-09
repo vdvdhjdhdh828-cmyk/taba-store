@@ -4,6 +4,7 @@ import { field, hash, problem } from './validation.js';
 
 const derive = promisify(scrypt);
 const maxAge = 8 * 60 * 60 * 1000;
+const entryAge = 10 * 60 * 1000;
 
 async function passwordHash(value) {
   const salt = randomBytes(16).toString('hex');
@@ -33,13 +34,24 @@ async function limit(db, identity, count, minutes) {
 export function installAuth(app, db, env) {
   const production = Boolean(env.VERCEL || env.NODE_ENV === 'production');
   const cookie = production ? '__Host-taba-session' : 'taba-session';
+  const entryCookie = production ? '__Host-taba-entry' : 'taba-entry';
   const options = { httpOnly: true, secure: production, sameSite: 'strict', path: '/' };
   const initialUser = env.ADMIN_USERNAME || 'طابا';
   const initialPassword = env.ADMIN_INITIAL_PASSWORD;
   const setupKey = env.ADMIN_SETUP_KEY || '';
-  const readToken = (req) => {
-    const raw = req.headers.cookie?.match(new RegExp(`(?:^|; *)${cookie}=([0-9a-f]{64})(?:;|$)`))?.[1];
+  const readToken = (req, name = cookie) => {
+    const raw = req.headers.cookie?.match(new RegExp(`(?:^|; *)${name}=([0-9a-f]{64})(?:;|$)`))?.[1];
     return raw ? hash(raw) : null;
+  };
+  const readEntry = (req) => {
+    const token = readToken(req, entryCookie);
+    return token ? 'entry:' + token : null;
+  };
+  const hasEntry = async (req) => {
+    const token = readEntry(req);
+    if (!token) return false;
+    const { rows } = await db.query('SELECT 1 FROM taba.sessions WHERE token = $1 AND expires > now()', [token]);
+    return rows.length > 0;
   };
   const readAdmin = async (req) => {
     const token = readToken(req);
@@ -49,18 +61,30 @@ export function installAuth(app, db, env) {
         ON s.token = $1 AND s.expires > now()`, [token]);
     return admin ?? null;
   };
-  async function createSession(client) {
+  async function createSession(client, lifetime = maxAge, prefix = '') {
     const secret = randomBytes(32).toString('hex');
     await client.query('DELETE FROM taba.sessions WHERE expires <= now()');
-    await client.query('INSERT INTO taba.sessions VALUES ($1, $2)', [hash(secret), new Date(Date.now() + maxAge).toISOString()]);
+    await client.query('INSERT INTO taba.sessions VALUES ($1, $2)', [prefix + hash(secret), new Date(Date.now() + lifetime).toISOString()]);
     return secret;
   }
 
   const client = (req) => hash(req.ip ?? 'local');
+  app.post('/api/admin-entry', async (req, res) => {
+    if (await readAdmin(req)) return res.json({ path: '/admin/panel' });
+    await limit(db, 'admin-entry:' + client(req), 20, 10);
+    const secret = await db.transaction(async (tx) => {
+      const previous = readEntry(req);
+      if (previous) await tx.query('DELETE FROM taba.sessions WHERE token = $1', [previous]);
+      return createSession(tx, entryAge, 'entry:');
+    });
+    res.cookie(entryCookie, secret, { ...options, maxAge: entryAge }).json({ path: '/admin/panel' });
+  });
+
   app.get('/api/admin/session', async (req, res) => {
     res.json({ admin: await readAdmin(req) });
   });
   app.post('/api/admin/login', async (req, res) => {
+    if (!await hasEntry(req)) throw problem(403, 'افتح لوحة الإدارة من المتجر وحاول تاني.');
     await limit(db, 'login:' + client(req), 7, 15);
     await limit(db, 'login:global', 40, 15);
     const username = field(req.body?.username, 'اسم المستخدم', 80, 1).normalize('NFC');
@@ -93,9 +117,9 @@ export function installAuth(app, db, env) {
     res.cookie(cookie, secret, { ...options, maxAge }).json({ admin: { username: account.username, must_change: account.must_change } });
   });
   app.post('/api/admin/logout', async (req, res) => {
-    const token = readToken(req);
-    if (token) await db.query('DELETE FROM taba.sessions WHERE token = $1', [token]);
-    res.clearCookie(cookie, options).json({ ok: true });
+    const tokens = [readToken(req), readEntry(req)].filter(Boolean);
+    if (tokens.length) await db.query('DELETE FROM taba.sessions WHERE token = ANY($1::text[])', [tokens]);
+    res.clearCookie(cookie, options).clearCookie(entryCookie, options).json({ ok: true });
   });
   app.put('/api/admin/password', async (req, res) => {
     const account = await readAdmin(req);
@@ -122,8 +146,13 @@ export function installAuth(app, db, env) {
     next();
   });
 
-  return async (req) => {
-    await db.query('DELETE FROM taba.limits WHERE window_end < now() - interval \'1 day\'');
-    await limit(db, 'order:' + client(req), 20, 15);
+  return {
+    async canOpenPanel(req) {
+      return Boolean(await readAdmin(req)) || await hasEntry(req);
+    },
+    async limitOrder(req) {
+      await db.query('DELETE FROM taba.limits WHERE window_end < now() - interval \'1 day\'');
+      await limit(db, 'order:' + client(req), 20, 15);
+    }
   };
 }

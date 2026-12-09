@@ -21,6 +21,7 @@ svg{display:block;flex:none}
 .header-inner,.header-actions,.brand,.site-header nav,.cart-button{display:flex;align-items:center}
 .header-inner{justify-content:space-between;min-height:77px;gap:1rem}
 .brand{gap:.54rem;width:max-content;line-height:1;color:var(--forest)}
+.brand[data-admin-logo]{touch-action:manipulation}
 .brand b{font-size:2.07rem;font-weight:950;letter-spacing:-.035em}
 .brand-mark{height:43px;width:43px;border-radius:12px;background:var(--forest);color:#f4ecd7;display:grid;place-items:center;flex:none}
 .site-header nav{gap:clamp(1rem,3.2vw,3rem);font-size:.91rem;color:#4e5d50;font-weight:700}

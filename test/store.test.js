@@ -25,13 +25,25 @@ test('authenticated catalog and delivery workflow against an empty PostgreSQL da
   }
 
   assert.equal((await fetch(origin)).status, 200);
-  assert.equal((await fetch(origin + '/admin')).status, 200);
+  for (const path of ['/admin', '/admin.html', '/admin/panel']) {
+    const response = await fetch(origin + path, { redirect: 'manual' });
+    assert.equal(response.status, 302, path);
+    assert.equal(response.headers.get('location'), '/');
+  }
   assert.equal((await request('health')).body.database, 'connected');
   const first = await request('catalog');
   assert.deepEqual(first.body.products, []);
   assert.equal(first.body.categories.length, 3);
   assert.equal((await request('admin/data')).status, 401);
-  assert.equal((await request('admin/login', 'POST', {}, { origin: 'https://other.invalid' })).status, 403);
+  assert.equal((await request('admin-entry', 'POST', {}, { origin: 'https://other.invalid' })).status, 403);
+  assert.equal((await request('admin/login', 'POST', {})).status, 403);
+  const entry = await request('admin-entry', 'POST', {});
+  assert.equal(entry.body.path, '/admin/panel');
+  assert.match(entry.session, /HttpOnly/);
+  const panel = await fetch(origin + entry.body.path, { headers: { cookie }, redirect: 'manual' });
+  assert.equal(panel.status, 200);
+  assert.match(await panel.text(), /لوحة إدارة طابا/);
+  assert.equal((await fetch(origin + '/admin', { headers: { cookie }, redirect: 'manual' })).status, 302);
   const login = await request('admin/login', 'POST', { username: 'طابا', password: 'temporary-test-only' });
   assert.equal(login.body.admin.must_change, true);
   assert.match(login.session, /HttpOnly/);
@@ -40,6 +52,7 @@ test('authenticated catalog and delivery workflow against an empty PostgreSQL da
   assert.equal((await request('admin/password', 'PUT', { current: 'temporary-test-only', next: 'new-test-password-long' })).status, 200);
   assert.equal((await request('admin/data', 'GET', undefined, { cookie: initialCookie })).status, 401);
   assert.equal((await request('admin/data')).body.orders.length, 0);
+  assert.equal((await fetch(origin + '/admin/panel', { headers: { cookie }, redirect: 'manual' })).status, 200);
 
   const image = (await readFile(new URL('../public/assets/hero.webp', import.meta.url))).toString('base64');
   const record = await request('admin/products', 'POST', {
@@ -82,4 +95,7 @@ test('authenticated catalog and delivery workflow against an empty PostgreSQL da
   assert.equal((await request('catalog')).body.products[0].stock, 1);
   assert.equal((await request('admin/products/' + id,'DELETE',{})).status, 200);
   assert.deepEqual((await request('catalog')).body.products, []);
+  const activeCookie = cookie;
+  assert.equal((await request('admin/logout', 'POST', {})).status, 200);
+  assert.equal((await fetch(origin + '/admin/panel', { headers: { cookie: activeCookie }, redirect: 'manual' })).status, 302);
 });

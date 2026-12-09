@@ -29,6 +29,50 @@ function showNotice(message) {
   noticeTimer = setTimeout(() => { toast.hidden = true; }, 2800);
 }
 
+let logoPresses = 0;
+let openingAdmin = false;
+
+window.addEventListener('pageshow', (event) => {
+  if (!event.persisted) return;
+  openingAdmin = false;
+  logoPresses = 0;
+});
+
+async function openAdmin() {
+  if (openingAdmin) return;
+  openingAdmin = true;
+  try {
+    const { path } = await api('admin-entry', { method: 'POST', body: {} });
+    window.location.assign(path);
+  } catch (error) {
+    openingAdmin = false;
+    showNotice(error.message);
+  }
+}
+
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('[data-admin-logo]')) {
+    logoPresses = 0;
+    return;
+  }
+  if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+  event.preventDefault();
+  logoPresses += 1;
+  if (logoPresses < 5) {
+    window.scrollTo({ top: 0 });
+    return;
+  }
+  logoPresses = 0;
+  openAdmin();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (!event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey || event.isComposing) return;
+  if (event.code !== 'KeyA' && event.key.toLowerCase() !== 'a') return;
+  event.preventDefault();
+  if (!event.repeat) openAdmin();
+}, { capture: true });
+
 function updateCount() {
   const count = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
   $('#cart-count').textContent = digits(count);
