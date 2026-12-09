@@ -11,7 +11,6 @@
 .dashboard{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 .admin-sidebar{background:var(--forest);color:#f3f4e8;padding:1.3rem .85rem;display:flex;flex-direction:column;gap:.65rem}
 .admin-sidebar .brand{color:#fff;margin:.15rem .3rem 1.1rem}
-.admin-sidebar .brand-mark{background:#e4ecdc;color:var(--forest)}
 .admin-sidebar nav{display:grid;gap:.35rem;margin-bottom:1rem}
 .admin-sidebar nav button,.side-link{display:flex;gap:.6rem;align-items:center;min-height:42px;width:100%;background:transparent;color:inherit;text-align:start;padding:.35rem .65rem;border:1px solid transparent;border-radius:10px;font-size:.92rem;white-space:nowrap}
 .admin-sidebar nav button:hover,.side-link:hover,.admin-sidebar nav [aria-current]{background:#285342;border-color:#426a58}
