@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { postgres } from './server/db.js';
 import { installAuth } from './server/auth.js';
 import { installStore } from './server/store.js';
+import { installStoreInfo } from './server/info.js';
 import { installAdmin } from './server/admin.js';
 import { problem } from './server/validation.js';
 
@@ -45,6 +46,7 @@ export function createApp(db = unavailable, env = process.env) {
   installAdmin(app, db);
   app.use('/api', (req, res) => res.status(404).json({ message: 'الصفحة مش موجودة.' }));
   app.get('/', (req, res) => res.type('html').send(storefront));
+  installStoreInfo(app, db);
   app.get(['/admin', '/admin.html'], (req, res) => {
     res.set('Cache-Control', 'no-store').redirect('/');
   });
