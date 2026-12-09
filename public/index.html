@@ -8,9 +8,16 @@
   <title>طابا | مستلزمات المطاعم والنظافة</title>
   <link rel="icon" href="/assets/taba-logo.webp" type="image/webp">
   <link rel="stylesheet" href="/site.css">
+  <script src="/store-intro.js"></script>
   <script type="module" src="/storefront.js"></script>
 </head>
 <body>
+  <div class="store-intro" id="store-intro" aria-hidden="true">
+    <div class="store-intro-scene">
+      <span class="brand-logo store-intro-logo"><img src="/assets/taba-logo.webp" width="983" height="983" fetchpriority="high" alt=""></span>
+      <p class="store-intro-credit">برمجه وتطوير المهندس سيف علي</p>
+    </div>
+  </div>
   <a class="skip-link" href="#main">انتقل للمحتوى</a>
   <div class="announcement"><span data-icon="map-pin" data-size="15"></span> التوصيل داخل محافظة القليوبية فقط</div>
   <header class="site-header">
@@ -66,7 +73,17 @@
       <nav aria-label="خدمة العملاء"><h2>خدمة العملاء</h2><a href="/info/delivery">الشحن والتوصيل</a><a href="/info/returns">الاستبدال والاسترجاع</a><a href="/info/contact">تواصل معنا</a></nav>
       <nav aria-label="سياسات المتجر"><h2>سياسات المتجر</h2><a href="/info/privacy">سياسة الخصوصية</a><a href="/info/security">الأمان وطرق الدفع</a><a href="/info/terms">شروط الطلب</a></nav>
     </div>
-    <div class="wrap footer-bottom"><span>© <b data-name>طابا</b>. جميع الحقوق محفوظة.</span><a href="#main">أعلى الصفحة <span data-icon="arrow-up" data-size="15"></span></a></div>
+    <div class="wrap footer-bottom">
+      <span>© <b data-name>طابا</b>. جميع الحقوق محفوظة.</span>
+      <div class="developer-credit">
+        <span class="developer-signature">برمجه وتطوير المهندس سيف علي</span>
+        <nav class="developer-links" aria-label="التواصل مع المطور">
+          <a href="https://wa.me/201102468227" target="_blank" rel="noopener noreferrer">واتساب <bdi>01102468227</bdi></a>
+          <a href="tel:+201102468206">اتصال <bdi>01102468206</bdi></a>
+        </nav>
+      </div>
+      <a href="#main">أعلى الصفحة <span data-icon="arrow-up" data-size="15"></span></a>
+    </div>
   </footer>
   <dialog id="cart" class="drawer" aria-labelledby="cart-title">
     <div class="drawer-header"><h2 id="cart-title">سلة الطلب</h2><button id="close-cart" type="button" class="icon-button" data-icon="x" aria-label="إغلاق السلة"></button></div>

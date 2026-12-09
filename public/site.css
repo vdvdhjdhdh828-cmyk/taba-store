@@ -26,6 +26,55 @@ svg{display:block;flex:none}
 /* Frame the mark within the white margins of the supplied artwork. */
 .brand-logo img{position:absolute;width:130%;height:auto;max-width:none;left:-14.5%;top:-55%}
 .brand-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.store-intro{display:none}
+.show-store-intro .store-intro{
+  position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow:hidden;padding:1rem;
+  background:radial-gradient(ellipse at 50% 45%,#3c694e 0%,#1a4032 43%,#10271e 100%);
+  animation:store-intro-out .32s ease 1.3s both;
+}
+.store-intro-scene{position:relative;isolation:isolate;display:grid;justify-items:center;gap:1rem;text-align:center}
+.store-intro-scene::before{
+  content:"";position:absolute;inset:-55% -18%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(circle at 12% 28%,#ffe3a4 0 2px,transparent 3px),
+    radial-gradient(circle at 24% 69%,#f3c56d 0 1px,transparent 2px),
+    radial-gradient(circle at 87% 33%,#ffe3a4 0 2px,transparent 3px),
+    radial-gradient(circle at 80% 67%,#f3c56d 0 1px,transparent 2px),
+    radial-gradient(circle at 51% 14%,#f3c56d 0 1px,transparent 2px),
+    radial-gradient(ellipse at center,#e8bd673d 0%,transparent 69%);
+  animation:store-intro-glow 1.25s ease-out both;
+}
+.store-intro-logo{
+  width:clamp(156px,49vw,252px);border-radius:18px;box-shadow:0 12px 48px #091d15a3;
+  animation:store-intro-reveal .66s cubic-bezier(.2,.75,.24,1) both;
+}
+.store-intro-logo::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(114deg,transparent 30%,#fff9 50%,transparent 67%);
+  animation:store-intro-shine .8s ease-in-out .31s both;
+}
+.store-intro-credit{
+  color:#fff1d2;font-size:clamp(.9rem,3.8vw,1.19rem);font-weight:800;
+  text-shadow:0 2px 14px #0b1b12;
+  animation:store-intro-reveal .48s ease-out .23s both;
+}
+@keyframes store-intro-reveal{
+  from{opacity:0;transform:translateY(.6rem) scale(.88);filter:blur(5px)}
+  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes store-intro-glow{
+  from{opacity:.08;transform:scale(.78) rotate(-7deg)}
+  56%{opacity:1}
+  to{opacity:.7;transform:scale(1.04) rotate(3deg)}
+}
+@keyframes store-intro-shine{
+  from{transform:translateX(-115%)}
+  to{transform:translateX(115%)}
+}
+@keyframes store-intro-out{
+  from{opacity:1;visibility:visible}
+  to{opacity:0;visibility:hidden}
+}
 .site-header nav{gap:clamp(1rem,3.2vw,3rem);font-size:.91rem;color:#4e5d50;font-weight:700}
 .site-header nav a{padding:1.35rem 0;position:relative;white-space:nowrap}
 .site-header nav a:hover,.site-header nav a[aria-current]{color:var(--forest)}
@@ -96,8 +145,13 @@ svg{display:block;flex:none}
 .footer-coverage{display:flex;align-items:center;gap:.35rem}
 .site-footer .brand{color:#f4f0df;margin-bottom:.35rem}
 .footer-grid p,.footer-grid a:not(.brand),.footer-bottom{font-size:.85rem;color:#d1dfcf}
-.footer-bottom{display:flex;justify-content:space-between;border-top:1px solid #527462;padding-top:.65rem}
+.footer-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .8rem;border-top:1px solid #527462;padding-top:.65rem}
 .footer-bottom a{display:inline-flex;gap:.3rem;align-items:center}
+.developer-credit,.developer-links{display:flex;align-items:center;flex-wrap:wrap;gap:.1rem .65rem}
+.developer-credit{font-size:.76rem}
+.developer-signature{color:#f4f0df;font-weight:750}
+.developer-links a{min-height:24px;color:#d6e8d0;text-decoration:underline;text-underline-offset:.2em}
+@media(max-width:710px){.developer-credit{order:1;width:100%;padding-block-start:.23rem}}
 .site-footer a:hover{text-decoration:underline;text-underline-offset:.25em}
 .info-page{min-height:100vh;display:flex;flex-direction:column}
 .info-layout{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(10.5rem,15rem);align-items:start;gap:1.35rem;padding-block:clamp(1.15rem,4vw,3rem)}
@@ -143,6 +197,11 @@ svg{display:block;flex:none}
 .toast{position:fixed;z-index:9;bottom:1rem;inset-inline-end:1rem;border-radius:10px;background:var(--forest);color:#fff;padding:.55rem 1rem;box-shadow:0 6px 20px #0003}
 @media(max-width:950px){.wrap{width:calc(100% - 58px)}.hero{gap:2.5rem}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:710px){.wrap{width:calc(100% - 32px)}.header-inner{min-height:65px;flex-wrap:wrap;gap:.1rem .75rem;padding-top:.45rem}.site-header nav{order:3;width:100%;justify-content:space-between;gap:.2rem 1rem;font-size:.83rem}.site-header nav a{padding:.65rem 0}.site-header nav a[aria-current]::after{bottom:.35rem}.header-actions{gap:.35rem}.cart-label{display:none}.hero{grid-template-columns:1fr;gap:1.2rem;padding-block:1.2rem 1.25rem}.hero-copy{padding:0}.hero h1{font-size:clamp(2.28rem,8vw,3.2rem)}.hero-description{margin-block:.75rem 1rem}.hero-photo img{height:clamp(205px,53vw,320px)}.service-strip{grid-template-columns:1fr;padding:.15rem .6rem}.service-strip>div{justify-content:flex-start;padding:.5rem .3rem}.service-strip>div+div{border-inline-start:0;border-top:1px solid #dcdfd0}.service-icon{height:34px;width:34px}.sections,.store-section{padding-block-start:2rem}.category-grid{gap:.45rem}.category-card{min-height:88px;padding:.5rem;gap:.35rem;flex-direction:column;align-items:start;justify-content:center}.category-symbol{height:32px;width:32px;border-radius:8px}.category-symbol svg{width:19px;height:19px}.category-card strong{font-size:.85rem}.category-arrow{display:none}.catalog-heading{align-items:start;flex-direction:column}.search-field{width:100%}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.product-details{padding:.55rem}.product-details h3{font-size:.97rem}.footer-grid{grid-template-columns:1fr 1fr}.footer-brand{grid-column:auto}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
+  .show-store-intro .store-intro{animation-duration:.01ms;animation-delay:.45s}
+  .store-intro-logo,.store-intro-credit,.store-intro-logo::after,.store-intro-scene::before{animation:none}
+  .store-intro-logo::after{content:none}
+}
 
 @media(max-width:360px){.footer-brand{grid-column:1/-1}.footer-bottom{gap:.45rem}}
