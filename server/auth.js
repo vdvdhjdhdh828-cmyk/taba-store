@@ -5,6 +5,7 @@ import { field, hash, problem } from './validation.js';
 const derive = promisify(scrypt);
 const maxAge = 8 * 60 * 60 * 1000;
 const entryAge = 10 * 60 * 1000;
+const minProductionInitialPassword = 15;
 
 async function passwordHash(value) {
   const salt = randomBytes(16).toString('hex');
@@ -37,8 +38,7 @@ export function installAuth(app, db, env) {
   const entryCookie = production ? '__Host-taba-entry' : 'taba-entry';
   const options = { httpOnly: true, secure: production, sameSite: 'strict', path: '/' };
   const initialUser = env.ADMIN_USERNAME || 'طابا';
-  const initialPassword = env.ADMIN_INITIAL_PASSWORD;
-  const setupKey = env.ADMIN_SETUP_KEY || '';
+  const initialPassword = env.ADMIN_INITIAL_PASSWORD || '';
   const readToken = (req, name = cookie) => {
     const raw = req.headers.cookie?.match(new RegExp(`(?:^|; *)${name}=([0-9a-f]{64})(?:;|$)`))?.[1];
     return raw ? hash(raw) : null;
@@ -89,32 +89,43 @@ export function installAuth(app, db, env) {
     await limit(db, 'login:global', 40, 15);
     const username = field(req.body?.username, 'اسم المستخدم', 80, 1).normalize('NFC');
     const password = field(req.body?.password, 'كلمة المرور', 128, 1);
-    const activation = field(req.body?.activation, 'رمز التفعيل', 200);
     const { rows: [account] } = await db.query('SELECT * FROM taba.admin');
-    if (!account) {
-      const validKey = !production || setupKey.length >= 24 && secretEqual(activation, setupKey);
-      if (!validKey || !initialPassword || username !== initialUser || !secretEqual(password, initialPassword)) {
-        throw problem(401, 'راجع بيانات الدخول ورمز التفعيل لو دي أول مرة.');
-      }
-      const encoded = await passwordHash(password);
-      const secret = await db.transaction(async (tx) => {
-        const inserted = await tx.query('INSERT INTO taba.admin (username, password) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING id', [initialUser, encoded]);
-        if (!inserted.rows.length) throw problem(409, 'حاول تسجيل الدخول مرة تانية.');
-        return createSession(tx);
-      });
-      res.cookie(cookie, secret, { ...options, maxAge }).json({ admin: { username: initialUser, must_change: true } });
-      return;
+    const pendingProductionSetup = production && (!account || account.must_change);
+    const validStoredPassword = account &&
+      (!pendingProductionSetup || password.length >= minProductionInitialPassword) &&
+      await matches(password, account.password);
+    const validInitialPassword = (!account || pendingProductionSetup) && initialPassword &&
+      (!pendingProductionSetup || initialPassword.length >= minProductionInitialPassword) &&
+      secretEqual(password, initialPassword);
+    const accountName = account?.username ?? initialUser;
+    if (username !== accountName || (!validStoredPassword && !validInitialPassword)) {
+      throw problem(401, 'راجع اسم المستخدم وكلمة المرور.');
     }
-    const validPassword = await matches(password, account.password);
-    if (!validPassword || username !== account.username || account.must_change && production && !secretEqual(activation, setupKey)) {
-      throw problem(401, 'راجع بيانات الدخول ورمز التفعيل لو دي أول مرة.');
-    }
+
+    const encoded = validStoredPassword ? null : await passwordHash(password);
     const secret = await db.transaction(async (tx) => {
-      const { rows } = await tx.query('SELECT id FROM taba.admin WHERE password = $1 FOR SHARE', [account.password]);
-      if (!rows.length) throw problem(401, 'حاول تسجيل الدخول مرة تانية.');
+      if (!account) {
+        const { rows } = await tx.query(
+          'INSERT INTO taba.admin (username, password) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING id',
+          [initialUser, encoded]
+        );
+        if (!rows.length) throw problem(409, 'حاول تسجيل الدخول مرة تانية.');
+      } else if (encoded) {
+        const { rows } = await tx.query(
+          'UPDATE taba.admin SET password = $1 WHERE password = $2 AND must_change RETURNING id',
+          [encoded, account.password]
+        );
+        if (!rows.length) throw problem(401, 'حاول تسجيل الدخول مرة تانية.');
+        await tx.query("DELETE FROM taba.sessions WHERE token NOT LIKE 'entry:%'");
+      } else {
+        const { rows } = await tx.query('SELECT id FROM taba.admin WHERE password = $1 FOR SHARE', [account.password]);
+        if (!rows.length) throw problem(401, 'حاول تسجيل الدخول مرة تانية.');
+      }
       return createSession(tx);
     });
-    res.cookie(cookie, secret, { ...options, maxAge }).json({ admin: { username: account.username, must_change: account.must_change } });
+    res.cookie(cookie, secret, { ...options, maxAge }).json({
+      admin: { username: accountName, must_change: account?.must_change ?? true }
+    });
   });
   app.post('/api/admin/logout', async (req, res) => {
     const tokens = [readToken(req), readEntry(req)].filter(Boolean);

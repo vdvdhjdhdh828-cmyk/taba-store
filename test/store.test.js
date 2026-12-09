@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { once } from 'node:events';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, scryptSync } from 'node:crypto';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { createApp } from '../app.js';
@@ -98,4 +98,75 @@ test('authenticated catalog and delivery workflow against an empty PostgreSQL da
   const activeCookie = cookie;
   assert.equal((await request('admin/logout', 'POST', {})).status, 200);
   assert.equal((await fetch(origin + '/admin/panel', { headers: { cookie: activeCookie }, redirect: 'manual' })).status, 302);
+});
+
+test('production admin setup works without a code and requires a private temporary password', async () => {
+  const db = new PGlite();
+  await db.exec(await readFile(new URL('../server/schema.sql', import.meta.url), 'utf8'));
+
+  async function withProduction(initialPassword, check) {
+    const app = createApp(db, { NODE_ENV: 'production', ADMIN_INITIAL_PASSWORD: initialPassword });
+    const server = app.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const origin = 'http://127.0.0.1:' + server.address().port;
+    async function request(path, method, data, cookie = '') {
+      const response = await fetch(origin + '/api/' + path, {
+        method,
+        headers: { origin, 'content-type': 'application/json', cookie },
+        body: JSON.stringify(data)
+      });
+      return {
+        status: response.status,
+        body: await response.json(),
+        cookie: response.headers.get('set-cookie')?.split(';')[0]
+      };
+    }
+    try {
+      const entry = await request('admin-entry', 'POST', {});
+      assert.equal(entry.status, 200);
+      await check(request, entry.cookie);
+    } finally {
+      await new Promise(resolve => server.close(resolve));
+    }
+  }
+
+  const credentials = (password) => ({ username: 'طابا', password });
+  const temporary = 'private-bootstrap-passphrase';
+  const chosen = 'replacement-private-passphrase';
+  try {
+    await withProduction('2012', async (request, entry) => {
+      assert.equal((await request('admin/login', 'POST', credentials('2012'), entry)).status, 401);
+    });
+    const { rows } = await db.query('SELECT * FROM taba.admin');
+    assert.equal(rows.length, 0);
+
+    await withProduction(temporary, async (request, entry) => {
+      const first = await request('admin/login', 'POST', credentials(temporary), entry);
+      assert.equal(first.status, 200);
+      assert.equal(first.body.admin.must_change, true);
+      assert.equal((await request('admin/data', 'GET', undefined, first.cookie)).status, 403);
+      const changed = await request('admin/password', 'PUT', { current: temporary, next: chosen }, first.cookie);
+      assert.equal(changed.status, 200);
+      const nextEntry = await request('admin-entry', 'POST', {});
+      assert.equal(nextEntry.status, 200);
+      assert.equal((await request('admin/login', 'POST', credentials(temporary), nextEntry.cookie)).status, 401);
+      const login = await request('admin/login', 'POST', credentials(chosen), nextEntry.cookie);
+      assert.equal(login.status, 200);
+      assert.equal(login.body.admin.must_change, false);
+      assert.equal((await request('admin/data', 'GET', undefined, login.cookie)).status, 200);
+    });
+
+    const legacySalt = 'old-admin-fixture';
+    const legacyHash = legacySalt + ':' + scryptSync('2012', legacySalt, 64).toString('hex');
+    await db.query('UPDATE taba.admin SET password = $1, must_change = true WHERE id', [legacyHash]);
+    await withProduction(temporary, async (request, entry) => {
+      assert.equal((await request('admin/login', 'POST', credentials('2012'), entry)).status, 401);
+      const resumed = await request('admin/login', 'POST', credentials(temporary), entry);
+      assert.equal(resumed.status, 200);
+      assert.equal(resumed.body.admin.must_change, true);
+      assert.equal((await request('admin/password', 'PUT', { current: temporary, next: chosen }, resumed.cookie)).status, 200);
+    });
+  } finally {
+    await db.close();
+  }
 });

@@ -77,13 +77,11 @@ function renderAccess(error) {
     input('current', 'كلمة المرور المؤقتة', '', 'type="password" required autocomplete="current-password" maxlength="128"') +
     input('next', 'كلمة مرور جديدة', '', 'type="password" required autocomplete="new-password" minlength="12" maxlength="128"') :
     input('username', 'اسم المستخدم', '', 'required autocomplete="username" maxlength="80"') +
-    input('password', 'كلمة المرور', '', 'type="password" required autocomplete="current-password" maxlength="128"') +
-    '<details class="setup-choice"><summary>أول مرة تفتح لوحة الإدارة؟</summary>' +
-    input('activation', 'رمز التفعيل', '', 'type="password" autocomplete="off" maxlength="200"') + '</details>';
+    input('password', 'كلمة المرور', '', 'type="password" required autocomplete="current-password" maxlength="128"');
   node.innerHTML = '<div class="access-icon">' + icon(changing ? 'key' : 'lock') + '</div><h1>' +
     (changing ? 'تغيير كلمة المرور' : 'لوحة الإدارة') + '</h1><p>' +
-    (changing ? 'اختار كلمة مرور جديدة من ١٢ حرف على الأقل لإكمال التفعيل.' : 'سجّل الدخول لإدارة معرض طابا.') +
-    '</p><form class="form-stack" id="access-form">' + fields + submit(changing ? 'تفعيل لوحة الإدارة' : 'دخول') + '</form>';
+    (changing ? 'اختار كلمة مرور جديدة من ١٢ حرف على الأقل لإكمال الإعداد.' : 'سجّل الدخول لإدارة معرض طابا.') +
+    '</p><form class="form-stack" id="access-form">' + fields + submit(changing ? 'حفظ كلمة المرور' : 'دخول') + '</form>';
 }
 
 async function start() {

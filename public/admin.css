@@ -6,8 +6,6 @@
 .access-card form{margin-top:1.05rem}
 .access-icon,.admin-stat>span{width:42px;height:42px;display:grid;place-items:center;background:var(--sage);border-radius:11px;color:var(--forest)}
 .access-back{display:flex;gap:.35rem;align-items:center}
-.setup-choice{font-size:.85rem}
-.setup-choice summary{cursor:pointer;color:var(--muted);margin-bottom:.3rem}
 .dashboard{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 .admin-sidebar{background:var(--forest);color:#f3f4e8;padding:1.3rem .85rem;display:flex;flex-direction:column;gap:.65rem}
 .admin-sidebar .brand{color:#fff;margin:.15rem .3rem 1.1rem}
